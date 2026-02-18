@@ -1,0 +1,6 @@
+
+# backend
+/server
+*.exe
+*.out
+*.log
