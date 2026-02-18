@@ -3,8 +3,8 @@ package http_test
 import (
 	"encoding/json"
 	"feature-flags-backend/core/application"
+	handler "feature-flags-backend/handler/http"
 	"feature-flags-backend/infrastructure/memory"
-	handler "feature-flags-backend/interfaces/http"
 	"net/http"
 	"net/http/httptest"
 	"strings"
