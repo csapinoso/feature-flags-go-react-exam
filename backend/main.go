@@ -1,35 +1,27 @@
 package main
 
 import (
-	"encoding/json"
+	"feature-flags-backend/core/application"
+	handler "feature-flags-backend/handler/http"
+	"feature-flags-backend/infrastructure/memory"
 	"log"
 	"net/http"
 	"os"
 )
 
 func main() {
+	repo := memory.NewFlagRepository()
+	service := application.NewFlagService(repo)
+
 	mux := http.NewServeMux()
-
-	// Health check (implemented)
-	mux.HandleFunc("/healthz", func(w http.ResponseWriter, r *http.Request) {
-		w.Header().Set("Content-Type", "application/json")
-		w.WriteHeader(http.StatusOK)
-		_ = json.NewEncoder(w).Encode(map[string]string{"status": "ok"})
-	})
-
-	// TODO: GET /api/flags  -> list all flags
-	// TODO: GET /api/flags/:key -> get one flag or 404
-	// TODO: POST /api/flags -> body { key, enabled }; create flag, return 201; 409 if key exists
-	// TODO: PATCH /api/flags/:key -> body { enabled }; update flag, return 200 or 404
-	// Store flags in memory (e.g. var flags []Flag with type Flag struct { Key string; Enabled bool })
-	// TODO: Add CORS middleware so frontend (e.g. http://localhost:5173) can call the API
+	handler.NewFlagHandler(service).Register(mux)
 
 	port := os.Getenv("PORT")
 	if port == "" {
 		port = "8080"
 	}
 	log.Printf("backend listening on :%s", port)
-	if err := http.ListenAndServe(":"+port, mux); err != nil {
+	if err := http.ListenAndServe(":"+port, handler.CORSMiddleware(mux)); err != nil {
 		log.Fatal(err)
 	}
 }
